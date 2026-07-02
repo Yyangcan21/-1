@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.TeachProjectInfoMapper">
+
+    <resultMap type="com.ruoyi.teach.domain.entity.TeachProjectInfo" id="TeachProjectInfoResult">
+        <result property="id"         column="Id"/>
+        <result property="prjName"    column="PrjName"/>
+        <result property="prjCode"    column="PrjCode"/>
+        <result property="prjType"    column="PrjType"/>
+        <result property="prjStatus"  column="PrjStatus"/>
+        <result property="prjDesc"    column="PrjDesc"/>
+        <result property="startDate"  column="StartDate"/>
+        <result property="endDate"    column="EndDate"/>
+        <result property="manager"    column="Manager"/>
+        <result property="money"      column="Money"/>
+        <result property="remark"     column="Remark"/>
+        <result property="createBy"   column="CreateBy"/>
+        <result property="updateBy"   column="UpdateBy"/>
+        <result property="createTime" column="CreateTime"/>
+        <result property="updateTime" column="UpdateTime"/>
+        <result property="deleteTime" column="DeleteTime"/>
+    </resultMap>
+
+    <!-- 查询条件（未软删除的记录） -->
+    <select id="findByConditions" resultMap="TeachProjectInfoResult">
+        SELECT * FROM project_info
+        WHERE DeleteTime IS NULL
+        <if test="prjName != null and prjName != ''">
+            AND PrjName LIKE CONCAT('%', #{prjName}, '%')
+        </if>
+        <if test="prjCode != null and prjCode != ''">
+            AND PrjCode LIKE CONCAT('%', #{prjCode}, '%')
+        </if>
+        <if test="manager != null and manager != ''">
+            AND Manager LIKE CONCAT('%', #{manager}, '%')
+        </if>
+        <if test="prjStatus != null and prjStatus != ''">
+            AND PrjStatus = #{prjStatus}
+        </if>
+        ORDER BY Id DESC
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="selectProjectById" resultMap="TeachProjectInfoResult">
+        SELECT * FROM project_info WHERE Id = #{id} AND DeleteTime IS NULL
+    </select>
+
+    <!-- 新增项目 -->
+    <insert id="insertProject" parameterType="com.ruoyi.teach.domain.entity.TeachProjectInfo"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO project_info (PrjName, PrjCode, PrjType, PrjStatus, PrjDesc,
+                                  StartDate, EndDate, Manager, Money, Remark,
+                                  CreateBy, UpdateBy, CreateTime, UpdateTime)
+        VALUES (#{prjName}, #{prjCode}, #{prjType}, #{prjStatus}, #{prjDesc},
+                #{startDate}, #{endDate}, #{manager}, #{money}, #{remark},
+                #{createBy}, #{updateBy}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 修改项目（动态更新，只更新非空字段） -->
+    <update id="updateProject" parameterType="com.ruoyi.teach.domain.entity.TeachProjectInfo">
+        UPDATE project_info
+        <set>
+            <if test="prjName != null">PrjName = #{prjName},</if>
+            <if test="prjCode != null">PrjCode = #{prjCode},</if>
+            <if test="prjType != null">PrjType = #{prjType},</if>
+            <if test="prjStatus != null">PrjStatus = #{prjStatus},</if>
+            <if test="prjDesc != null">PrjDesc = #{prjDesc},</if>
+            <if test="startDate != null">StartDate = #{startDate},</if>
+            <if test="endDate != null">EndDate = #{endDate},</if>
+            <if test="manager != null">Manager = #{manager},</if>
+            <if test="money != null">Money = #{money},</if>
+            <if test="remark != null">Remark = #{remark},</if>
+            <if test="updateBy != null">UpdateBy = #{updateBy},</if>
+            UpdateTime = #{updateTime}
+        </set>
+        WHERE Id = #{id} AND DeleteTime IS NULL
+    </update>
+
+    <!-- 软删除：设置 DeleteTime -->
+    <update id="deleteProjectByIds">
+        UPDATE project_info
+        SET DeleteTime = NOW()
+        WHERE Id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND DeleteTime IS NULL
+    </update>
+
+    <!-- 统计各状态项目数量 -->
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT PrjStatus AS prjStatus, COUNT(*) AS count
+        FROM project_info
+        WHERE DeleteTime IS NULL
+        GROUP BY PrjStatus
+    </select>
+
+    <!-- 查询最近N条项目 -->
+    <select id="selectRecentProjects" resultMap="TeachProjectInfoResult">
+        SELECT * FROM project_info
+        WHERE DeleteTime IS NULL
+        ORDER BY CreateTime DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 统计项目总数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM project_info WHERE DeleteTime IS NULL
+    </select>
+
+</mapper>

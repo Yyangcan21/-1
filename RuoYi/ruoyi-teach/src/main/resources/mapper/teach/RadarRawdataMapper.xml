@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.RadarRawdataMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.RadarRawdata">
+        <id property="id" column="Id"/>
+        <result property="deviceCode" column="DeviceCode"/>
+        <result property="dataTime" column="DataTime"/>
+        <result property="rawValue" column="RawValue"/>
+        <result property="dataType" column="DataType"/>
+        <result property="signalStrength" column="SignalStrength"/>
+        <result property="distance" column="Distance"/>
+        <result property="angle" column="Angle"/>
+        <result property="status" column="Status"/>
+        <result property="remark" column="Remark"/>
+        <result property="createTime" column="CreateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,DeviceCode,DataTime,RawValue,DataType,SignalStrength,Distance,Angle,Status,Remark,CreateTime
+    </sql>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM radar_rawdata
+        <where>
+            <if test="deviceCode != null and deviceCode != ''">
+                <bind name="p1" value="'%'+deviceCode+'%'"/> AND DeviceCode LIKE #{p1}
+            </if>
+            <if test="dataType != null and dataType != ''">AND DataType = #{dataType}</if>
+            <if test="status != null and status != ''">AND Status = #{status}</if>
+        </where>
+        ORDER BY DataTime DESC
+    </select>
+
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM radar_rawdata WHERE Id = #{id}
+    </select>
+
+    <insert id="add" parameterType="com.ruoyi.teach.domain.entity.RadarRawdata" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO radar_rawdata(DeviceCode,DataTime,RawValue,DataType,SignalStrength,Distance,Angle,Status,Remark,CreateTime)
+        VALUES(#{deviceCode},#{dataTime},#{rawValue},#{dataType},#{signalStrength},#{distance},#{angle},#{status},#{remark},#{createTime})
+    </insert>
+
+    <delete id="deleteById">DELETE FROM radar_rawdata WHERE Id=#{id}</delete>
+</mapper>

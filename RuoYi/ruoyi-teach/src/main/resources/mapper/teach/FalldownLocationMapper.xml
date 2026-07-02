@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.FalldownLocationMapper">
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.FalldownLocation">
+        <id property="id" column="Id"/>
+        <result property="deviceCode" column="DeviceCode"/>
+        <result property="status" column="Status"/>
+        <result property="lon" column="Lon"/>
+        <result property="lat" column="Lat"/>
+        <result property="remark" column="Remark"/>
+        <result property="updateTime" column="UpdateTime"/>
+    </resultMap>
+    <select id="findAll" resultMap="BaseResultMap">
+        SELECT Id,DeviceCode,Status,Lon,Lat,Remark,UpdateTime FROM falldown_location ORDER BY Id
+    </select>
+</mapper>

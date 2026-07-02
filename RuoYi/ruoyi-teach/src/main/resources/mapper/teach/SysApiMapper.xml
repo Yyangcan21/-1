@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.SysApiMapper">
+
+    <resultMap id="SysApiResult" type="com.ruoyi.teach.domain.entity.SysApi">
+        <id property="id" column="id"/>
+        <result property="path" column="path"/>
+        <result property="description" column="description"/>
+        <result property="apiGroup" column="api_group"/>
+        <result property="method" column="method"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleteTime" column="delete_time"/>
+    </resultMap>
+
+    <select id="selectApiList" resultMap="SysApiResult">
+        SELECT * FROM sys_apis
+        WHERE delete_time IS NULL
+        <if test="path != null and path != ''">
+            AND path LIKE CONCAT('%', #{path}, '%')
+        </if>
+        <if test="description != null and description != ''">
+            AND description LIKE CONCAT('%', #{description}, '%')
+        </if>
+        <if test="apiGroup != null and apiGroup != ''">
+            AND api_group = #{apiGroup}
+        </if>
+        <if test="method != null and method != ''">
+            AND method = #{method}
+        </if>
+        ORDER BY id
+    </select>
+
+    <select id="selectApiById" resultMap="SysApiResult">
+        SELECT * FROM sys_apis
+        WHERE id = #{id} AND delete_time IS NULL
+    </select>
+
+    <select id="selectAllApiList" resultMap="SysApiResult">
+        SELECT * FROM sys_apis
+        WHERE delete_time IS NULL
+        ORDER BY api_group, id
+    </select>
+
+    <insert id="insertApi" parameterType="com.ruoyi.teach.domain.entity.SysApi">
+        INSERT INTO sys_apis (path, description, api_group, method, create_time, update_time)
+        VALUES (#{path}, #{description}, #{apiGroup}, #{method}, NOW(), NOW())
+    </insert>
+
+    <update id="updateApi" parameterType="com.ruoyi.teach.domain.entity.SysApi">
+        UPDATE sys_apis
+        SET path = #{path},
+            description = #{description},
+            api_group = #{apiGroup},
+            method = #{method},
+            update_time = NOW()
+        WHERE id = #{id} AND delete_time IS NULL
+    </update>
+
+    <update id="deleteApiById">
+        UPDATE sys_apis SET delete_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="deleteApiByIds">
+        UPDATE sys_apis SET delete_time = NOW() WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+</mapper>

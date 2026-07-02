@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.ResearchStudentMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.ResearchStudent">
+        <id property="id" column="Id"/>
+        <result property="studentNo" column="StudentNo"/>
+        <result property="studentName" column="StudentName"/>
+        <result property="gender" column="Gender"/>
+        <result property="major" column="Major"/>
+        <result property="grade" column="Grade"/>
+        <result property="researchDir" column="ResearchDir"/>
+        <result property="supervisor" column="Supervisor"/>
+        <result property="phone" column="Phone"/>
+        <result property="email" column="Email"/>
+        <result property="status" column="Status"/>
+        <result property="remark" column="Remark"/>
+        <result property="createBy" column="CreateBy"/>
+        <result property="createTime" column="CreateTime"/>
+        <result property="updateBy" column="UpdateBy"/>
+        <result property="updateTime" column="UpdateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,StudentNo,StudentName,Gender,Major,Grade,ResearchDir,Supervisor,Phone,Email,Status,Remark,CreateBy,CreateTime,UpdateBy,UpdateTime
+    </sql>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM research_student
+        <where>
+            <if test="studentNo != null and studentNo != ''">
+                <bind name="p1" value="'%'+studentNo+'%'"/> AND StudentNo LIKE #{p1}
+            </if>
+            <if test="studentName != null and studentName != ''">
+                <bind name="p2" value="'%'+studentName+'%'"/> AND StudentName LIKE #{p2}
+            </if>
+            <if test="status != null and status != ''">AND Status = #{status}</if>
+        </where>
+        ORDER BY Id DESC
+    </select>
+
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM research_student WHERE Id = #{id}
+    </select>
+
+    <insert id="add" parameterType="com.ruoyi.teach.domain.entity.ResearchStudent" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO research_student(StudentNo,StudentName,Gender,Major,Grade,ResearchDir,Supervisor,Phone,Email,Status,Remark,CreateBy,CreateTime)
+        VALUES(#{studentNo},#{studentName},#{gender},#{major},#{grade},#{researchDir},#{supervisor},#{phone},#{email},#{status},#{remark},#{createBy},#{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.ruoyi.teach.domain.entity.ResearchStudent">
+        UPDATE research_student
+        <set>
+            <if test="studentNo != null">StudentNo=#{studentNo},</if>
+            <if test="studentName != null">StudentName=#{studentName},</if>
+            <if test="gender != null">Gender=#{gender},</if>
+            <if test="major != null">Major=#{major},</if>
+            <if test="grade != null">Grade=#{grade},</if>
+            <if test="researchDir != null">ResearchDir=#{researchDir},</if>
+            <if test="supervisor != null">Supervisor=#{supervisor},</if>
+            <if test="phone != null">Phone=#{phone},</if>
+            <if test="email != null">Email=#{email},</if>
+            <if test="status != null">Status=#{status},</if>
+            <if test="remark != null">Remark=#{remark},</if>
+            <if test="updateBy != null">UpdateBy=#{updateBy},</if>
+            UpdateTime=#{updateTime}
+        </set>
+        WHERE Id=#{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM research_student WHERE Id=#{id}</delete>
+</mapper>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.MixingPileMapper">
+
+    <resultMap id="BaseResultMap" type="com.ruoyi.teach.domain.entity.MixingPile">
+        <id property="id" column="Id"/>
+        <result property="pileCode" column="PileCode"/>
+        <result property="pileName" column="PileName"/>
+        <result property="location" column="Location"/>
+        <result property="depth" column="Depth"/>
+        <result property="diameter" column="Diameter"/>
+        <result property="status" column="Status"/>
+        <result property="startTime" column="StartTime"/>
+        <result property="endTime" column="EndTime"/>
+        <result property="operator" column="Operator"/>
+        <result property="remark" column="Remark"/>
+        <result property="createBy" column="CreateBy"/>
+        <result property="createTime" column="CreateTime"/>
+        <result property="updateBy" column="UpdateBy"/>
+        <result property="updateTime" column="UpdateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        Id,PileCode,PileName,Location,Depth,Diameter,Status,StartTime,EndTime,Operator,Remark,CreateBy,CreateTime,UpdateBy,UpdateTime
+    </sql>
+
+    <select id="findByConditions" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM mixing_pile
+        <where>
+            <if test="pileCode != null and pileCode != ''">
+                <bind name="p1" value="'%'+pileCode+'%'"/> AND PileCode LIKE #{p1}
+            </if>
+            <if test="pileName != null and pileName != ''">
+                <bind name="p2" value="'%'+pileName+'%'"/> AND PileName LIKE #{p2}
+            </if>
+            <if test="status != null and status != ''">AND Status = #{status}</if>
+        </where>
+        ORDER BY Id DESC
+    </select>
+
+    <select id="getById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/> FROM mixing_pile WHERE Id = #{id}
+    </select>
+
+    <insert id="add" parameterType="com.ruoyi.teach.domain.entity.MixingPile" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO mixing_pile(PileCode,PileName,Location,Depth,Diameter,Status,StartTime,EndTime,Operator,Remark,CreateBy,CreateTime)
+        VALUES(#{pileCode},#{pileName},#{location},#{depth},#{diameter},#{status},#{startTime},#{endTime},#{operator},#{remark},#{createBy},#{createTime})
+    </insert>
+
+    <update id="update" parameterType="com.ruoyi.teach.domain.entity.MixingPile">
+        UPDATE mixing_pile
+        <set>
+            <if test="pileCode != null">PileCode=#{pileCode},</if>
+            <if test="pileName != null">PileName=#{pileName},</if>
+            <if test="location != null">Location=#{location},</if>
+            <if test="depth != null">Depth=#{depth},</if>
+            <if test="diameter != null">Diameter=#{diameter},</if>
+            <if test="status != null">Status=#{status},</if>
+            <if test="startTime != null">StartTime=#{startTime},</if>
+            <if test="endTime != null">EndTime=#{endTime},</if>
+            <if test="operator != null">Operator=#{operator},</if>
+            <if test="remark != null">Remark=#{remark},</if>
+            <if test="updateBy != null">UpdateBy=#{updateBy},</if>
+            UpdateTime=#{updateTime}
+        </set>
+        WHERE Id=#{id}
+    </update>
+
+    <delete id="deleteById">DELETE FROM mixing_pile WHERE Id=#{id}</delete>
+</mapper>

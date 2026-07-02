@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.teach.mapper.ResearchPaperMapper">
+
+    <resultMap id="ResearchPaperResult" type="com.ruoyi.teach.domain.entity.ResearchPaper">
+        <id property="id" column="Id"/>
+        <result property="title" column="Title"/>
+        <result property="author" column="Author"/>
+        <result property="type" column="Type"/>
+        <result property="code" column="Code"/>
+        <result property="publishDate" column="PublishDate"/>
+        <result property="journal" column="Journal"/>
+        <result property="orgnization" column="Orgnization"/>
+        <result property="level" column="Level"/>
+        <result property="createBy" column="CreateBy"/>
+        <result property="updateBy" column="UpdateBy"/>
+        <result property="createTime" column="CreateTime"/>
+        <result property="updateTime" column="UpdateTime"/>
+        <result property="deleteTime" column="DeleteTime"/>
+    </resultMap>
+
+    <select id="findByConditions" resultMap="ResearchPaperResult">
+        SELECT * FROM research_paper
+        WHERE DeleteTime IS NULL
+        <if test="title != null and title != ''">
+            AND Title LIKE CONCAT('%', #{title}, '%')
+        </if>
+        <if test="author != null and author != ''">
+            AND Author LIKE CONCAT('%', #{author}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND Type = #{type}
+        </if>
+        <if test="level != null and level != ''">
+            AND Level = #{level}
+        </if>
+        ORDER BY CreateTime DESC
+    </select>
+
+    <insert id="insertPaper" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO research_paper
+        (Title, Author, Type, Code, PublishDate, Journal, Orgnization, Level, CreateBy, CreateTime, UpdateTime)
+        VALUES
+        (#{title}, #{author}, #{type}, #{code}, #{publishDate}, #{journal}, #{orgnization}, #{level}, #{createBy}, NOW(), NOW())
+    </insert>
+
+    <update id="updatePaper">
+        UPDATE research_paper
+        SET
+            Title = #{title},
+            Author = #{author},
+            Type = #{type},
+            Code = #{code},
+            PublishDate = #{publishDate},
+            Journal = #{journal},
+            Orgnization = #{orgnization},
+            Level = #{level},
+            UpdateBy = #{updateBy},
+            UpdateTime = NOW()
+        WHERE Id = #{id} AND DeleteTime IS NULL
+    </update>
+
+    <select id="selectById" resultMap="ResearchPaperResult">
+        SELECT * FROM research_paper WHERE Id = #{id} AND DeleteTime IS NULL
+    </select>
+
+    <update id="deleteByIds">
+        UPDATE research_paper
+        SET DeleteTime = NOW()
+        WHERE Id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND DeleteTime IS NULL
+    </update>
+
+</mapper>
